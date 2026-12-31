@@ -17,7 +17,7 @@ jobs:
           case $RUNNER_OS in
             Linux) sudo apt-get update -qq; sudo apt-get install -y -qq luajit > /dev/null; L=luajit;;
             macOS) brew install -q luajit; L=luajit;;
-            Windows) C:/msys64/usr/bin/pacman -Sy --noconfirm mingw-w64-x86_64-luajit > /dev/null; L=/c/msys64/mingw64/bin/luajit.exe;;
+            Windows) C:/msys64/usr/bin/pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-luajit > /dev/null; L=/c/msys64/ucrt64/bin/luajit.exe;;
           esac
           $L test/test.lua
   release: # The files that the tests above have just used.

@@ -6,7 +6,7 @@ local function read(p) local f = assert(io.open(p, "rb")); local s = f:read("*a"
 local function mul(a, b) -- 32 bits
     local lo, hi = a % 65536, math.floor(a / 65536); return (lo * b + (hi * b % 65536) * 65536) % 4294967296
 end
-local want, tmp, n = {}, os.tmpname(), 0
+local want, tmp, n = {}, "test/line.wav", 0
 for line in read("test/expected.txt"):gmatch("[^\r\n]+") do table.insert(want, line) end
 for text in read("test/sentences.txt"):gmatch("[^\r\n]+") do
     n = n + 1
