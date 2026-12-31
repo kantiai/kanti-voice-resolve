@@ -1,0 +1,34 @@
+name: Test
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: LuaJIT, the Lua inside Resolve
+        shell: bash
+        run: |
+          case $RUNNER_OS in
+            Linux) sudo apt-get update -qq; sudo apt-get install -y -qq luajit > /dev/null; L=luajit;;
+            macOS) brew install -q luajit; L=luajit;;
+            Windows) C:/msys64/usr/bin/pacman -Sy --noconfirm mingw-w64-x86_64-luajit > /dev/null; L=/c/msys64/mingw64/bin/luajit.exe;;
+          esac
+          $L test/test.lua
+  release: # The files that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir "p" "p/Kanti Voice"; cp -R "Kanti Voice.lua" README.md LICENSE NOTICE CMUDICT-LICENSE native "p/Kanti Voice"
+          (cd p && zip -qr ../kanti-voice-resolve.zip "Kanti Voice"); python3 reactor/atom.py . a; (cd a && zip -qr ../com.KantiAI.KantiVoice.zip .)
+          gh release create $GITHUB_REF_NAME kanti-voice-resolve.zip com.KantiAI.KantiVoice.zip --title "Kanti Voice for DaVinci Resolve ${GITHUB_REF_NAME#v}" --notes "kanti-voice-resolve.zip is the script. The other file is the same script as an atom for Reactor."
+        env: { GH_TOKEN: "${{ github.token }}" }
